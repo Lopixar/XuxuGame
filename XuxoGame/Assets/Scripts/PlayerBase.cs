@@ -1,8 +1,11 @@
+using TMPro;
 using UnityEngine;
 
 public class PlayerBase : MonoBehaviour
 {
     [SerializeField] private int maxHealth = 20;
+    [SerializeField] private TMP_Text healthText;
+    [SerializeField] private string textPrefix = "HP: ";
 
     private int currentHealth;
 
@@ -14,6 +17,16 @@ public class PlayerBase : MonoBehaviour
         }
 
         currentHealth = maxHealth;
+    }
+
+    private void Start()
+    {
+        if (healthText == null)
+        {
+            Debug.LogError("PlayerBase: drag the HP text (TextMeshPro) into the Health Text field in the Inspector.");
+        }
+
+        UpdateHealthText();
     }
 
     public int GetMaxHealth()
@@ -29,5 +42,16 @@ public class PlayerBase : MonoBehaviour
     public void SetCurrentHealth(int newHealth)
     {
         currentHealth = Mathf.Clamp(newHealth, 0, maxHealth);
+        UpdateHealthText();
+    }
+
+    private void UpdateHealthText()
+    {
+        if (healthText == null)
+        {
+            return;
+        }
+
+        healthText.text = textPrefix + currentHealth + " / " + maxHealth;
     }
 }
