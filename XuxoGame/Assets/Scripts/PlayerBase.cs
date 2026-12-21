@@ -6,6 +6,7 @@ public class PlayerBase : MonoBehaviour
     [SerializeField] private int maxHealth = 20;
     [SerializeField] private TMP_Text healthText;
     [SerializeField] private string textPrefix = "HP: ";
+    [SerializeField] private Vector2Int sizeInTiles = new Vector2Int(1, 3);
 
     private int currentHealth;
 
@@ -32,6 +33,11 @@ public class PlayerBase : MonoBehaviour
     public int GetMaxHealth()
     {
         return maxHealth;
+    }
+
+    public Vector2Int GetSizeInTiles()
+    {
+        return sizeInTiles;
     }
 
     public int GetCurrentHealth()
