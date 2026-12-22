@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class TowerPlacer : MonoBehaviour
@@ -15,6 +16,39 @@ public class TowerPlacer : MonoBehaviour
     private Tower previewTower;
     private Vector3Int previewStartCell;
     private bool previewIsValid;
+
+    // Full towers saved at the end of a wave: their levels, by prefab name.
+    private readonly Dictionary<string, List<int>> stored = new Dictionary<string, List<int>>();
+    private bool previewFromReserve;
+
+    // Set by WaveSpawner: between waves only stored towers can be placed, anywhere on the map.
+    public bool ReserveOnly { get; set; }
+
+    // Tutorial: when RequiredTower is not null, only that tower can go, and only on RequiredCell.
+    public string RequiredTower { get; set; }
+    public Vector3Int RequiredCell { get; set; }
+
+    public void Store(Tower tower)
+    {
+        if (!stored.ContainsKey(tower.name))
+        {
+            stored[tower.name] = new List<int>();
+        }
+
+        stored[tower.name].Add(tower.Level);
+        stored[tower.name].Sort();
+    }
+
+    public int GetStored(Tower tower)
+    {
+        return stored.TryGetValue(tower.name, out List<int> levels) ? levels.Count : 0;
+    }
+
+    // The highest level is placed first.
+    public int GetStoredLevel(Tower tower)
+    {
+        return GetStored(tower) > 0 ? stored[tower.name][GetStored(tower) - 1] : 1;
+    }
 
     private void Start()
     {
@@ -41,7 +75,12 @@ public class TowerPlacer : MonoBehaviour
 
     public bool CanAfford(Tower towerPrefab)
     {
-        return coinWallet != null && coinWallet.CanAfford(towerPrefab.GetCost());
+        if (GetStored(towerPrefab) > 0)
+        {
+            return true;
+        }
+
+        return !ReserveOnly && coinWallet != null && coinWallet.CanAfford(towerPrefab.GetCost());
     }
 
     public bool IsPlacing()
@@ -58,12 +97,17 @@ public class TowerPlacer : MonoBehaviour
 
         if (!CanAfford(towerPrefab))
         {
-            ShowMessage(notEnoughCoinsMessage);
+            ShowMessage(ReserveOnly ? "Only full towers can be placed now" : notEnoughCoinsMessage);
             return;
         }
 
         previewTower = Instantiate(towerPrefab, placedTowersParent);
         previewTower.name = towerPrefab.name;
+        previewFromReserve = GetStored(towerPrefab) > 0;
+        if (previewFromReserve)
+        {
+            previewTower.RestoreLevel(GetStoredLevel(towerPrefab));
+        }
         previewTower.SetRangeVisible(true);
         MovePreview(screenPosition);
     }
@@ -80,7 +124,14 @@ public class TowerPlacer : MonoBehaviour
 
         previewStartCell = mapGrid.GetAreaStartCell(pointerWorld, size, size);
         previewTower.transform.position = mapGrid.GetAreaCenter(previewStartCell, size, size);
-        previewIsValid = mapGrid.IsAreaFreeGrass(previewStartCell, size, size);
+        previewIsValid = ReserveOnly
+            ? mapGrid.IsAreaFree(previewStartCell, size, size)
+            : mapGrid.IsAreaFreeGrass(previewStartCell, size, size);
+
+        if (RequiredTower != null)
+        {
+            previewIsValid &= previewTower.name == RequiredTower && previewStartCell == RequiredCell;
+        }
 
         if (previewIsValid)
         {
@@ -103,12 +154,18 @@ public class TowerPlacer : MonoBehaviour
 
         if (!previewIsValid)
         {
-            ShowMessage(invalidPlaceMessage);
+            ShowMessage(RequiredTower != null ? "Sigue las instrucciones del tutorial"
+                : ReserveOnly ? "That space is already taken" : invalidPlaceMessage);
             CancelPlacing();
             return;
         }
 
-        if (!coinWallet.Spend(previewTower.GetCost()))
+        // Stored towers are free and used first.
+        if (previewFromReserve)
+        {
+            stored[previewTower.name].RemoveAt(stored[previewTower.name].Count - 1);
+        }
+        else if (ReserveOnly || !coinWallet.Spend(previewTower.GetCost()))
         {
             ShowMessage(notEnoughCoinsMessage);
             CancelPlacing();
@@ -117,7 +174,7 @@ public class TowerPlacer : MonoBehaviour
 
         int size = previewTower.GetSize();
         mapGrid.OccupyArea(previewStartCell, size, size);
-        previewTower.MarkAsPlaced();
+        previewTower.MarkAsPlaced(previewStartCell);
         previewTower = null;
     }
 

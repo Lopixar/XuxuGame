@@ -129,7 +129,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1870162520115834287, guid: af1208028c6cb0d8c98c458f096a3088, type: 3}
       propertyPath: m_fontSize
-      value: 33.5
+      value: 34.35
       objectReference: {fileID: 0}
     - target: {fileID: 2302565319144531930, guid: af1208028c6cb0d8c98c458f096a3088, type: 3}
       propertyPath: towerPlacer
@@ -317,7 +317,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1870162520115834287, guid: af1208028c6cb0d8c98c458f096a3088, type: 3}
       propertyPath: m_fontSize
-      value: 33.5
+      value: 34.35
       objectReference: {fileID: 0}
     - target: {fileID: 2302565319144531930, guid: af1208028c6cb0d8c98c458f096a3088, type: 3}
       propertyPath: towerPlacer
@@ -1414,7 +1414,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a6c44a2866d68d5f8bf07d951b34840c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CoinWallet
-  startingCoins: 999
+  startingCoins: 100
   coinsText: {fileID: 1861335734}
   textPrefix: Coins<br>
 --- !u!4 &1132144871
@@ -1469,6 +1469,9 @@ MonoBehaviour:
   path: {fileID: 2021266780}
   playerBase: {fileID: 941915551}
   enemiesParent: {fileID: 1307176227}
+  passiveIncomeInterval: 1
+  passiveIncomeAmount: 2
+  towerStandUpSeconds: 2
 --- !u!1 &1275658405
 GameObject:
   m_ObjectHideFlags: 0
@@ -3522,7 +3525,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1870162520115834287, guid: af1208028c6cb0d8c98c458f096a3088, type: 3}
       propertyPath: m_fontSize
-      value: 33.5
+      value: 34.35
       objectReference: {fileID: 0}
     - target: {fileID: 2302565319144531930, guid: af1208028c6cb0d8c98c458f096a3088, type: 3}
       propertyPath: towerPlacer

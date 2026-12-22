@@ -51,6 +51,27 @@ MonoBehaviour:
   range: 1.5
   size: 1
   rangeIndicator: {fileID: 1031692929244816783}
+  damage: 1
+  attackInterval: 0.4
+  maxTargets: 1
+  prioritizesBigEnemies: 0
+  bigEnemyMinHealth: 4
+  areaDamage: 0
+  areaInterval: 1
+  areaMaxTargets: 1
+  fullnessCapacity: 16
+  maxHealth: 30
+  maxLevel: 5
+  upgradeCostFactor: 0.6
+  statBonusPerLevel: 0.35
+  capacityBonusPerLevel: 0.5
+  rebelHealth: 36
+  rebelSpeed: 2
+  rebelDamage: 4
+  rebelReward: 15
+  rebelAttack: 2
+  rebelAttackInterval: 0.6
+  rebelEngageRange: 1.2
 --- !u!1 &5940343184821238734
 GameObject:
   m_ObjectHideFlags: 0

@@ -107,3 +107,4 @@ MonoBehaviour:
   speed: 1.2
   damageToBase: 5
   Vides: 5
+  coinReward: 12

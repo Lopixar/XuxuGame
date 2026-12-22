@@ -10,6 +10,12 @@ public class CameraFitter : MonoBehaviour
 
     private Camera targetCamera;
 
+    public void SetMapSize(float width, float height)
+    {
+        mapWidth = width;
+        mapHeight = height;
+    }
+
     private void Start()
     {
         targetCamera = GetComponent<Camera>();

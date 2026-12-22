@@ -13,6 +13,8 @@ public class ShopButton : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDr
 
     private CanvasGroup canvasGroup;
 
+    public Tower TowerPrefab => towerPrefab;
+
     private void Start()
     {
         canvasGroup = GetComponent<CanvasGroup>();
@@ -36,6 +38,19 @@ public class ShopButton : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDr
         if (towerPrefab == null || towerPlacer == null)
         {
             return;
+        }
+
+        if (costText != null)
+        {
+            int stored = towerPlacer.GetStored(towerPrefab);
+            if (stored > 0)
+            {
+                costText.text = "FREE x" + stored + " Lv" + towerPlacer.GetStoredLevel(towerPrefab);
+            }
+            else
+            {
+                costText.text = towerPlacer.ReserveOnly ? "-" : towerPrefab.GetCost().ToString();
+            }
         }
 
         if (towerPlacer.CanAfford(towerPrefab))

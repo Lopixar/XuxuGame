@@ -6,6 +6,18 @@ public class WaypointPath : MonoBehaviour
     [SerializeField] private Color gizmoColor = Color.cyan;
     [SerializeField] private float gizmoPointRadius = 0.15f;
 
+    // Used by the level maps, which create their roads by code.
+    public void SetPoints(Vector3[] positions)
+    {
+        points = new Transform[positions.Length];
+        for (int i = 0; i < positions.Length; i++)
+        {
+            points[i] = new GameObject("Point" + i).transform;
+            points[i].SetParent(transform, false);
+            points[i].position = positions[i];
+        }
+    }
+
     private void Start()
     {
         if (points == null || points.Length < 2)

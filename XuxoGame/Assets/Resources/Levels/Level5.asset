@@ -1,0 +1,266 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efbd72f083e757141832610605e231cb, type: 3}
+  m_Name: Level5
+  m_EditorClassIdentifier: Assembly-CSharp::WaveConfig
+  endEarlyWhenCleared: 1
+  waves:
+  - name: Wave1
+    delayBeforeWave: 10
+    duration: 47
+    groups:
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 95b96625db8ab1a42b506b97a52f07e9, type: 3}
+      count: 11
+      firstSpawnDelay: 0
+      secondsBetweenEnemies: 2.91
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 9248084d221d06a40a50ed8d3bff6d76, type: 3}
+      count: 6
+      firstSpawnDelay: 2
+      secondsBetweenEnemies: 5.33
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 6e2d921b13217c74997a360bcc0e0600, type: 3}
+      count: 20
+      firstSpawnDelay: 3
+      secondsBetweenEnemies: 1.6
+  - name: Wave2
+    delayBeforeWave: 18
+    duration: 51
+    groups:
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 95b96625db8ab1a42b506b97a52f07e9, type: 3}
+      count: 14
+      enemyLevel: 1
+      firstSpawnDelay: 0
+      secondsBetweenEnemies: 2.57
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 95b96625db8ab1a42b506b97a52f07e9, type: 3}
+      count: 4
+      enemyLevel: 2
+      firstSpawnDelay: 0
+      secondsBetweenEnemies: 9.0
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 9248084d221d06a40a50ed8d3bff6d76, type: 3}
+      count: 7
+      enemyLevel: 1
+      firstSpawnDelay: 2
+      secondsBetweenEnemies: 5.14
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 9248084d221d06a40a50ed8d3bff6d76, type: 3}
+      count: 2
+      enemyLevel: 2
+      firstSpawnDelay: 2
+      secondsBetweenEnemies: 18.0
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 6e2d921b13217c74997a360bcc0e0600, type: 3}
+      count: 25
+      enemyLevel: 1
+      firstSpawnDelay: 3
+      secondsBetweenEnemies: 1.44
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 6e2d921b13217c74997a360bcc0e0600, type: 3}
+      count: 6
+      enemyLevel: 2
+      firstSpawnDelay: 3
+      secondsBetweenEnemies: 5.99
+  - name: Wave3
+    delayBeforeWave: 18
+    duration: 55
+    groups:
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 95b96625db8ab1a42b506b97a52f07e9, type: 3}
+      count: 17
+      enemyLevel: 1
+      firstSpawnDelay: 0
+      secondsBetweenEnemies: 2.35
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 95b96625db8ab1a42b506b97a52f07e9, type: 3}
+      count: 8
+      enemyLevel: 2
+      firstSpawnDelay: 0
+      secondsBetweenEnemies: 5.0
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 9248084d221d06a40a50ed8d3bff6d76, type: 3}
+      count: 8
+      enemyLevel: 1
+      firstSpawnDelay: 2
+      secondsBetweenEnemies: 5.0
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 9248084d221d06a40a50ed8d3bff6d76, type: 3}
+      count: 4
+      enemyLevel: 2
+      firstSpawnDelay: 2
+      secondsBetweenEnemies: 9.99
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 6e2d921b13217c74997a360bcc0e0600, type: 3}
+      count: 30
+      enemyLevel: 1
+      firstSpawnDelay: 3
+      secondsBetweenEnemies: 1.33
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 6e2d921b13217c74997a360bcc0e0600, type: 3}
+      count: 13
+      enemyLevel: 2
+      firstSpawnDelay: 3
+      secondsBetweenEnemies: 3.08
+  - name: Wave4
+    delayBeforeWave: 18
+    duration: 59
+    groups:
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 95b96625db8ab1a42b506b97a52f07e9, type: 3}
+      count: 19
+      enemyLevel: 1
+      firstSpawnDelay: 0
+      secondsBetweenEnemies: 2.32
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 95b96625db8ab1a42b506b97a52f07e9, type: 3}
+      count: 12
+      enemyLevel: 2
+      firstSpawnDelay: 0
+      secondsBetweenEnemies: 3.67
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 9248084d221d06a40a50ed8d3bff6d76, type: 3}
+      count: 10
+      enemyLevel: 1
+      firstSpawnDelay: 2
+      secondsBetweenEnemies: 4.4
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 9248084d221d06a40a50ed8d3bff6d76, type: 3}
+      count: 6
+      enemyLevel: 2
+      firstSpawnDelay: 2
+      secondsBetweenEnemies: 7.33
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 6e2d921b13217c74997a360bcc0e0600, type: 3}
+      count: 33
+      enemyLevel: 1
+      firstSpawnDelay: 3
+      secondsBetweenEnemies: 1.33
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 6e2d921b13217c74997a360bcc0e0600, type: 3}
+      count: 22
+      enemyLevel: 2
+      firstSpawnDelay: 3
+      secondsBetweenEnemies: 2.0
+  - name: Wave5
+    delayBeforeWave: 18
+    duration: 63
+    groups:
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 95b96625db8ab1a42b506b97a52f07e9, type: 3}
+      count: 19
+      enemyLevel: 1
+      firstSpawnDelay: 0
+      secondsBetweenEnemies: 2.52
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 95b96625db8ab1a42b506b97a52f07e9, type: 3}
+      count: 19
+      enemyLevel: 2
+      firstSpawnDelay: 0
+      secondsBetweenEnemies: 2.52
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 9248084d221d06a40a50ed8d3bff6d76, type: 3}
+      count: 9
+      enemyLevel: 1
+      firstSpawnDelay: 2
+      secondsBetweenEnemies: 5.34
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 9248084d221d06a40a50ed8d3bff6d76, type: 3}
+      count: 10
+      enemyLevel: 2
+      firstSpawnDelay: 2
+      secondsBetweenEnemies: 4.81
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 6e2d921b13217c74997a360bcc0e0600, type: 3}
+      count: 33
+      enemyLevel: 1
+      firstSpawnDelay: 3
+      secondsBetweenEnemies: 1.46
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 6e2d921b13217c74997a360bcc0e0600, type: 3}
+      count: 34
+      enemyLevel: 2
+      firstSpawnDelay: 3
+      secondsBetweenEnemies: 1.42
+  - name: Wave6
+    delayBeforeWave: 18
+    duration: 67
+    groups:
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 95b96625db8ab1a42b506b97a52f07e9, type: 3}
+      count: 16
+      enemyLevel: 1
+      firstSpawnDelay: 0
+      secondsBetweenEnemies: 3.26
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 95b96625db8ab1a42b506b97a52f07e9, type: 3}
+      count: 22
+      enemyLevel: 2
+      firstSpawnDelay: 0
+      secondsBetweenEnemies: 2.37
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 95b96625db8ab1a42b506b97a52f07e9, type: 3}
+      count: 7
+      enemyLevel: 3
+      firstSpawnDelay: 0
+      secondsBetweenEnemies: 7.46
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 9248084d221d06a40a50ed8d3bff6d76, type: 3}
+      count: 8
+      enemyLevel: 1
+      firstSpawnDelay: 2
+      secondsBetweenEnemies: 6.49
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 9248084d221d06a40a50ed8d3bff6d76, type: 3}
+      count: 11
+      enemyLevel: 2
+      firstSpawnDelay: 2
+      secondsBetweenEnemies: 4.72
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 9248084d221d06a40a50ed8d3bff6d76, type: 3}
+      count: 3
+      enemyLevel: 3
+      firstSpawnDelay: 2
+      secondsBetweenEnemies: 17.31
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 6e2d921b13217c74997a360bcc0e0600, type: 3}
+      count: 27
+      enemyLevel: 1
+      firstSpawnDelay: 3
+      secondsBetweenEnemies: 1.94
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 6e2d921b13217c74997a360bcc0e0600, type: 3}
+      count: 39
+      enemyLevel: 2
+      firstSpawnDelay: 3
+      secondsBetweenEnemies: 1.34
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 6e2d921b13217c74997a360bcc0e0600, type: 3}
+      count: 12
+      enemyLevel: 3
+      firstSpawnDelay: 3
+      secondsBetweenEnemies: 4.36
+  - name: Wave7
+    delayBeforeWave: 18
+    duration: 71
+    groups:
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 95b96625db8ab1a42b506b97a52f07e9, type: 3}
+      count: 18
+      enemyLevel: 1
+      firstSpawnDelay: 0
+      secondsBetweenEnemies: 3.12
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 95b96625db8ab1a42b506b97a52f07e9, type: 3}
+      count: 26
+      enemyLevel: 2
+      firstSpawnDelay: 0
+      secondsBetweenEnemies: 2.16
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 95b96625db8ab1a42b506b97a52f07e9, type: 3}
+      count: 8
+      enemyLevel: 3
+      firstSpawnDelay: 0
+      secondsBetweenEnemies: 7.02
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 9248084d221d06a40a50ed8d3bff6d76, type: 3}
+      count: 9
+      enemyLevel: 1
+      firstSpawnDelay: 2
+      secondsBetweenEnemies: 6.21
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 9248084d221d06a40a50ed8d3bff6d76, type: 3}
+      count: 13
+      enemyLevel: 2
+      firstSpawnDelay: 2
+      secondsBetweenEnemies: 4.3
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 9248084d221d06a40a50ed8d3bff6d76, type: 3}
+      count: 4
+      enemyLevel: 3
+      firstSpawnDelay: 2
+      secondsBetweenEnemies: 13.97
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 6e2d921b13217c74997a360bcc0e0600, type: 3}
+      count: 31
+      enemyLevel: 1
+      firstSpawnDelay: 3
+      secondsBetweenEnemies: 1.8
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 6e2d921b13217c74997a360bcc0e0600, type: 3}
+      count: 45
+      enemyLevel: 2
+      firstSpawnDelay: 3
+      secondsBetweenEnemies: 1.24
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 6e2d921b13217c74997a360bcc0e0600, type: 3}
+      count: 14
+      enemyLevel: 3
+      firstSpawnDelay: 3
+      secondsBetweenEnemies: 3.99

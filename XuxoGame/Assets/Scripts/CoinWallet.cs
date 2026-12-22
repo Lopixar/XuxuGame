@@ -3,11 +3,14 @@ using UnityEngine;
 
 public class CoinWallet : MonoBehaviour
 {
-    [SerializeField] private int startingCoins = 999;
+    [SerializeField] private int startingCoins = 100;
     [SerializeField] private TMP_Text coinsText;
     [SerializeField] private string textPrefix = "Coins: ";
 
     private int currentCoins;
+
+    // Coins gained during the level (starting coins not included), for the score.
+    public int TotalEarned { get; private set; }
 
     private void Awake()
     {
@@ -52,6 +55,13 @@ public class CoinWallet : MonoBehaviour
         return true;
     }
 
+    // Free coins (tutorial): they do not count for the score.
+    public void Grant(int amount)
+    {
+        currentCoins += amount;
+        UpdateCoinsText();
+    }
+
     public void Add(int amount)
     {
         if (amount < 0)
@@ -61,6 +71,7 @@ public class CoinWallet : MonoBehaviour
         }
 
         currentCoins += amount;
+        TotalEarned += amount;
         UpdateCoinsText();
     }
 

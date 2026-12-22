@@ -34,6 +34,49 @@ public class MapGrid : MonoBehaviour
         OccupyPlayerBaseCells();
     }
 
+    // Repaints the tilemap with the level's map and moves the base to the end of the road.
+    public void Build(LevelMap map)
+    {
+        tilemap.ClearAllTiles();
+        for (int x = 0; x < map.Width; x++)
+        {
+            for (int y = 0; y < map.Height; y++)
+            {
+                Paint(map, new Vector2Int(x, y), grassTile);
+            }
+        }
+
+        foreach (Vector2Int[] lane in map.Lanes)
+        {
+            for (int i = 1; i < lane.Length; i++)
+            {
+                Vector2Int tile = lane[i - 1];
+                Paint(map, tile, roadTile);
+                while (tile != lane[i])
+                {
+                    tile.x += System.Math.Sign(lane[i].x - tile.x);
+                    tile.y += System.Math.Sign(lane[i].y - tile.y);
+                    Paint(map, tile, roadTile);
+                }
+            }
+        }
+
+        tilemap.CompressBounds();
+        mapBounds = tilemap.cellBounds;
+        occupiedCells = new bool[mapBounds.size.x, mapBounds.size.y];
+
+        Vector2Int[] first = map.Lanes[0];
+        Vector3 end = map.TileCenter(first[first.Length - 1]);
+        end.z = playerBase.transform.position.z;
+        playerBase.transform.position = end;
+        OccupyPlayerBaseCells();
+    }
+
+    private void Paint(LevelMap map, Vector2Int tile, TileBase type)
+    {
+        tilemap.SetTile(tilemap.WorldToCell(map.TileCenter(tile)), type);
+    }
+
     public Vector3Int GetAreaStartCell(Vector3 worldPoint, int width, int height)
     {
         Vector3 cellSize = tilemap.layoutGrid.cellSize;
@@ -91,7 +134,35 @@ public class MapGrid : MonoBehaviour
         return true;
     }
 
+    // Inside the map and not taken, no matter the tile type.
+    public bool IsAreaFree(Vector3Int startCell, int width, int height)
+    {
+        for (int x = 0; x < width; x++)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                Vector3Int cell = new Vector3Int(startCell.x + x, startCell.y + y, 0);
+                if (!IsInsideMap(cell) || IsOccupied(cell))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    public void FreeArea(Vector3Int startCell, int width, int height)
+    {
+        SetOccupied(startCell, width, height, false);
+    }
+
     public void OccupyArea(Vector3Int startCell, int width, int height)
+    {
+        SetOccupied(startCell, width, height, true);
+    }
+
+    private void SetOccupied(Vector3Int startCell, int width, int height, bool occupied)
     {
         for (int x = 0; x < width; x++)
         {
@@ -100,7 +171,7 @@ public class MapGrid : MonoBehaviour
                 Vector3Int cell = new Vector3Int(startCell.x + x, startCell.y + y, 0);
                 if (IsInsideMap(cell))
                 {
-                    occupiedCells[cell.x - mapBounds.xMin, cell.y - mapBounds.yMin] = true;
+                    occupiedCells[cell.x - mapBounds.xMin, cell.y - mapBounds.yMin] = occupied;
                 }
             }
         }
