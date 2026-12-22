@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efbd72f083e757141832610605e231cb, type: 3}
+  m_Name: BasicWave
+  m_EditorClassIdentifier: Assembly-CSharp::WaveConfig
+  waitUntilEnemiesGone: 1
+  waves:
+  - name: Wav1
+    delayBeforeWave: 0
+    groups:
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 95b96625db8ab1a42b506b97a52f07e9, type: 3}
+      count: 5
+      firstSpawnDelay: 0
+      secondsBetweenEnemies: 2
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 9248084d221d06a40a50ed8d3bff6d76, type: 3}
+      count: 2
+      firstSpawnDelay: 2
+      secondsBetweenEnemies: 5
+    - enemyPrefab: {fileID: 8435501886319461725, guid: 6e2d921b13217c74997a360bcc0e0600, type: 3}
+      count: 8
+      firstSpawnDelay: 3
+      secondsBetweenEnemies: 4
