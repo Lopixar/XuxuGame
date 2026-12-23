@@ -8,6 +8,7 @@ public class Tower : MonoBehaviour
     [SerializeField] private float range = 2f;
     [SerializeField] [Range(1, 2)] private int size = 1;
     [SerializeField] private SpriteRenderer rangeIndicator;
+    [SerializeField] private Color beamColor = Color.white;
 
     [Header("Attack")]
     [SerializeField] private int damage = 1;
@@ -56,6 +57,7 @@ public class Tower : MonoBehaviour
     private float areaCooldown;
     private SpriteRenderer body;
     private Color bodyColor;
+    private CharacterAnimator animator;
     private Transform barFill;
     private GameObject bar;
 
@@ -142,6 +144,7 @@ public class Tower : MonoBehaviour
 
     private void Awake()
     {
+        animator = GetComponent<CharacterAnimator>();
         CheckInspectorValues();
         UpdateRangeIndicatorSize();
 
@@ -284,6 +287,11 @@ public class Tower : MonoBehaviour
                 return;
             }
 
+            if (i == 0 && animator != null)
+            {
+                animator.Attack(targets[i].transform.position, Faster(attackInterval));
+            }
+
             ShowBeam(targets[i].transform.position);
             targets[i].TakeDamage(amount, this);
         }
@@ -291,7 +299,7 @@ public class Tower : MonoBehaviour
 
     private void ShowBeam(Vector3 target)
     {
-        Battlefield.Beam(transform.position, target, bodyColor, 0.06f * size * size);
+        Battlefield.Beam(transform.position, target, beamColor, 0.06f * size * size);
     }
 
     private void CreateBar()

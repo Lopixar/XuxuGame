@@ -29,6 +29,7 @@ public static class Battlefield
         piece.transform.position = position + new Vector3(Random.Range(-0.15f, 0.15f), Random.Range(-0.15f, 0f), 0f);
         piece.transform.rotation = Quaternion.Euler(0f, 0f, Random.Range(-80f, 80f));
         piece.transform.localScale = original.transform.lossyScale;
+        piece.flipX = original.flipX;
         pieces.Add(piece.gameObject);
     }
 

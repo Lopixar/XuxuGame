@@ -180,10 +180,21 @@ public class Enemy : MonoBehaviour
             if (attackCooldown <= 0f)
             {
                 attackCooldown = rebelAttackInterval;
+                CharacterAnimator animator = GetComponent<CharacterAnimator>();
+                if (animator != null)
+                {
+                    animator.Attack(rival.transform.position, rebelAttackInterval);
+                }
                 Battlefield.Beam(transform.position, rival.transform.position, Color.red, 0.14f);
                 rival.TakeHit(rebelAttack);
             }
             return;
+        }
+
+        CharacterAnimator walker = GetComponent<CharacterAnimator>();
+        if (walker != null)
+        {
+            walker.Face(playerBase.transform.position);
         }
 
         transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Sin(age * speed * 8f) * 10f);
@@ -265,7 +276,15 @@ public class Enemy : MonoBehaviour
         Vector3 piecePosition = body.transform.position + Vector3.up * (dropTop ? quarter : -quarter);
 
         Battlefield.DropPiece(body, Battlefield.Half(whole, dropTop), piecePosition);
-        body.sprite = Battlefield.Half(whole, !dropTop);
+        CharacterAnimator animator = GetComponent<CharacterAnimator>();
+        if (animator != null)
+        {
+            animator.Cut(!dropTop);
+        }
+        else
+        {
+            body.sprite = Battlefield.Half(whole, !dropTop);
+        }
     }
 
     private IEnumerator BeSwallowed(Transform mouth)
