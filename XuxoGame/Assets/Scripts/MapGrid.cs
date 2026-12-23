@@ -10,6 +10,11 @@ public class MapGrid : MonoBehaviour
 
     private BoundsInt mapBounds;
     private bool[,] occupiedCells;
+    private SpriteRenderer terrain;
+
+    private const int PixelsPerTile = 48;
+    // Extra tiles of scenery around the map, to fill any screen.
+    private const int Border = 6;
 
     private void Awake()
     {
@@ -32,6 +37,47 @@ public class MapGrid : MonoBehaviour
     private void Start()
     {
         OccupyPlayerBaseCells();
+        if (terrain == null)
+        {
+            DrawTerrain();
+        }
+    }
+
+    // Covers the tiles (still used by the rules) with the painted landscape.
+    private void DrawTerrain()
+    {
+        bool[,] road = new bool[mapBounds.size.x, mapBounds.size.y];
+        for (int x = 0; x < mapBounds.size.x; x++)
+        {
+            for (int y = 0; y < mapBounds.size.y; y++)
+            {
+                road[x, y] = IsRoad(new Vector3Int(mapBounds.xMin + x, mapBounds.yMin + y, 0));
+            }
+        }
+
+        Color32[] pixels = TerrainPainter.Paint(road, PixelsPerTile, Border, out int width, out int height);
+        Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        texture.wrapMode = TextureWrapMode.Clamp;
+        texture.SetPixels32(pixels);
+        texture.Apply(false, true);
+
+        if (terrain == null)
+        {
+            terrain = new GameObject("Terrain").AddComponent<SpriteRenderer>();
+            terrain.sortingOrder = 0;
+            tilemap.GetComponent<TilemapRenderer>().enabled = false;
+        }
+        else
+        {
+            Destroy(terrain.sprite.texture);
+            Destroy(terrain.sprite);
+        }
+
+        terrain.sprite = Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f),
+            PixelsPerTile, 0, SpriteMeshType.FullRect);
+        Vector3 min = tilemap.CellToWorld(mapBounds.min);
+        Vector3 max = tilemap.CellToWorld(new Vector3Int(mapBounds.xMax, mapBounds.yMax, 0));
+        terrain.transform.position = new Vector3((min.x + max.x) * 0.5f, (min.y + max.y) * 0.5f, 0f);
     }
 
     // Repaints the tilemap with the level's map and moves the base to the end of the road.
@@ -70,6 +116,7 @@ public class MapGrid : MonoBehaviour
         end.z = playerBase.transform.position.z;
         playerBase.transform.position = end;
         OccupyPlayerBaseCells();
+        DrawTerrain();
     }
 
     private void Paint(LevelMap map, Vector2Int tile, TileBase type)

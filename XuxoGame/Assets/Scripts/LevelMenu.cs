@@ -63,23 +63,29 @@ public class LevelMenu : MonoBehaviour
         }
 
         NewPanel();
-        AddText(won ? "LEVEL " + (level + 1) + " COMPLETE" : "DEFEAT", 0.78f, 70f);
-        AddText("Coins earned: " + coins + "\nEnemies eliminated: " + kills
+        AddText(won ? "LEVEL " + (level + 1) + " COMPLETE" : "DEFEAT", 0.82f, 110f);
+
+        RectTransform card = NewRect("Card", panel, new Vector2(0.31f, 0.37f), new Vector2(0.69f, 0.73f));
+        UiStyle.Skin(card.gameObject.AddComponent<Image>(), "panel");
+        TMP_Text stats = AddText("Coins earned: " + coins + "\nEnemies eliminated: " + kills
             + "\nLives lost: " + livesLost + "\n\nSCORE: " + score, 0.55f, 42f);
+        UiStyle.Body(stats);
 
-        if (won && level + 1 < levels.Count)
+        // All in one row. Without a next level, the other two stay centered.
+        bool hasNext = won && level + 1 < levels.Count;
+        AddButton("Retry", hasNext ? 0.22f : 0.35f, 0.21f, true, () => Reload(level));
+        AddButton("Levels", hasNext ? 0.5f : 0.65f, 0.21f, true, () => Reload(-1));
+        if (hasNext)
         {
-            AddButton("Next level", 0.5f, 0.27f, true, () => Reload(level + 1));
+            AddButton("Next level", 0.78f, 0.21f, true, () => Reload(level + 1));
         }
-
-        AddButton("Retry", 0.3f, 0.14f, true, () => Reload(level));
-        AddButton("Levels", 0.7f, 0.14f, true, () => Reload(-1));
     }
 
     private void ShowSelector()
     {
+        GameAudio.PlayMusic("music_menu");
         NewPanel();
-        AddText("SELECT LEVEL", 0.85f, 70f);
+        AddText("SELECT LEVEL", 0.85f, 110f);
         int unlocked = PlayerPrefs.GetInt(UnlockedKey, 0);
 
         for (int i = 0; i < levels.Count; i++)
@@ -93,13 +99,14 @@ public class LevelMenu : MonoBehaviour
             AddButton(label, x, y, open, () => Play(level));
         }
 
-        AddButton("TUTORIAL", 0.28f, 0.14f, true, () =>
+        AddButton("TUTORIAL", 0.2f, 0.17f, true, () =>
         {
             selectedLevel = TutorialSelection;
             Destroy(panel.gameObject);
             startTutorial();
         });
-        AddButton("Reset progress", 0.72f, 0.14f, true, () =>
+        AddButton("Main menu", 0.5f, 0.17f, true, () => SceneManager.LoadScene("MainMenu"));
+        AddButton("Reset progress", 0.8f, 0.17f, true, () =>
         {
             PlayerPrefs.DeleteKey(UnlockedKey);
             for (int i = 0; i < levels.Count; i++)
@@ -118,6 +125,14 @@ public class LevelMenu : MonoBehaviour
             Destroy(panel.gameObject);
         }
         startLevel(levels[level], level);
+    }
+
+    // Forgets the level, so that Play shows the selector again.
+    public static void ExitToMainMenu()
+    {
+        selectedLevel = -1;
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("MainMenu");
     }
 
     public static void Reload(int level)
@@ -146,36 +161,57 @@ public class LevelMenu : MonoBehaviour
         panel = go.transform;
 
         RectTransform back = NewRect("Background", panel, Vector2.zero, Vector2.one);
-        back.gameObject.AddComponent<Image>().color = new Color(0.05f, 0.07f, 0.1f, 0.94f);
+        Image picture = back.gameObject.AddComponent<Image>();
+        picture.sprite = UiStyle.Load("menu_bg");
+        AspectRatioFitter fitter = back.gameObject.AddComponent<AspectRatioFitter>();
+        fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        fitter.aspectRatio = 16f / 9f;
+
+        // Darkens the picture so the texts and buttons stand out.
+        RectTransform shade = NewRect("Shade", panel, Vector2.zero, Vector2.one);
+        shade.gameObject.AddComponent<Image>().color = new Color(0.16f, 0.06f, 0.02f, 0.4f);
+
+        // Wooden board that holds the texts and buttons.
+        RectTransform board = NewRect("Board", panel, new Vector2(0.05f, 0.04f), new Vector2(0.95f, 0.96f));
+        Image wood = board.gameObject.AddComponent<Image>();
+        UiStyle.Skin(wood, "wood", 1f);
+        wood.color = new Color(1f, 1f, 1f, 0.95f);
     }
 
-    private void AddText(string content, float y, float fontSize)
+    private TMP_Text AddText(string content, float y, float fontSize)
     {
         RectTransform rect = NewRect("Text", panel, new Vector2(0.1f, y - 0.15f), new Vector2(0.9f, y + 0.15f));
-        CreateLabel(rect, content, fontSize);
+        return CreateLabel(rect, content, fontSize);
     }
 
     private void AddButton(string label, float x, float y, bool interactable, Action onClick)
     {
-        RectTransform rect = NewRect("Button", panel, new Vector2(x - 0.13f, y - 0.08f), new Vector2(x + 0.13f, y + 0.08f));
+        RectTransform rect = NewRect("Button", panel, new Vector2(x - 0.12f, y - 0.07f), new Vector2(x + 0.12f, y + 0.07f));
         Image image = rect.gameObject.AddComponent<Image>();
-        image.color = interactable ? new Color(0.2f, 0.45f, 0.8f) : new Color(0.25f, 0.25f, 0.25f);
+        UiStyle.Skin(image, interactable ? "button" : "disabled");
 
         Button button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
         button.interactable = interactable;
+        // The "disabled" picture is already grey.
+        ColorBlock colors = button.colors;
+        colors.disabledColor = Color.white;
+        button.colors = colors;
         button.onClick.AddListener(() => onClick());
+        UiSound.Add(button);
 
         CreateLabel(NewRect("Label", rect, Vector2.zero, Vector2.one), label, 40f);
     }
 
-    public static void CreateLabel(RectTransform rect, string content, float fontSize)
+    public static TMP_Text CreateLabel(RectTransform rect, string content, float fontSize)
     {
         TextMeshProUGUI text = rect.gameObject.AddComponent<TextMeshProUGUI>();
         text.text = content;
         text.fontSize = fontSize;
         text.alignment = TextAlignmentOptions.Center;
         text.raycastTarget = false;
+        UiStyle.Title(text);
+        return text;
     }
 
     public static RectTransform NewRect(string name, Transform parent, Vector2 min, Vector2 max)

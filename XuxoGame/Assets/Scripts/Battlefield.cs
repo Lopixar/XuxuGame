@@ -33,14 +33,23 @@ public static class Battlefield
         pieces.Add(piece.gameObject);
     }
 
+    // A golden sugar ray with a little burst where it hits.
     public static void Beam(Vector3 from, Vector3 to, Color color, float width)
     {
         Vector3 direction = to - from;
-        SpriteRenderer beam = NewRectangle("Beam", null, color, 5);
+        Sprite ray = UiStyle.Load("beam");
+        SpriteRenderer beam = NewRenderer("Beam", null, ray, color, 5);
         beam.transform.position = from + direction * 0.5f;
         beam.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
-        beam.transform.localScale = new Vector3(direction.magnitude, width, 1f);
-        Object.Destroy(beam.gameObject, 0.1f);
+        float thickness = (0.1f + width) / ray.bounds.size.y;
+        beam.transform.localScale = new Vector3(direction.magnitude / ray.bounds.size.x, thickness, 1f);
+        beam.gameObject.AddComponent<FadeOut>().Begin(0.16f, true);
+
+        SpriteRenderer spark = NewRenderer("Spark", null, UiStyle.Load("spark"), Color.white, 6);
+        spark.transform.position = to;
+        spark.transform.rotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 45f));
+        spark.transform.localScale = Vector3.one * (0.35f + width);
+        spark.gameObject.AddComponent<FadeOut>().Begin(0.2f, false);
     }
 
     // Small golden squares: one for each level above the first.

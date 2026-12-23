@@ -32,6 +32,7 @@ public class WaveSpawner : MonoBehaviour
     private float incomeTimer;
     private LevelMenu menu;
     private string levelName;
+    private int lastTick;
 
     private void Start()
     {
@@ -68,6 +69,8 @@ public class WaveSpawner : MonoBehaviour
     private void BeginTutorial()
     {
         Enemy.Kills = 0;
+        GameAudio.PlayMusic("music_game");
+        gameObject.AddComponent<ExitButton>();
         gameObject.AddComponent<TowerUpgrader>();
         gameObject.AddComponent<Tutorial>().Begin(this, mapGrid, path, playerBase);
     }
@@ -131,6 +134,8 @@ public class WaveSpawner : MonoBehaviour
         Enemy.Kills = 0;
         LoadMap(index);
         enabled = true;
+        GameAudio.PlayMusic("music_game");
+        gameObject.AddComponent<ExitButton>();
         gameObject.AddComponent<TowerUpgrader>();
         StartBreak(0);
     }
@@ -139,6 +144,8 @@ public class WaveSpawner : MonoBehaviour
     private void Finish(bool won)
     {
         phase = Phase.Over;
+        GameAudio.StopMusic();
+        GameAudio.Play(won ? "victory" : "defeat");
         int livesLost = playerBase.GetMaxHealth() - playerBase.GetCurrentHealth();
         int score = Score;
         menu.ShowResult(won, wallet.TotalEarned, Enemy.Kills, livesLost, score);
@@ -163,6 +170,14 @@ public class WaveSpawner : MonoBehaviour
         {
             timeLeft -= Time.deltaTime;
             hud.Show(counter, "", "Next wave in " + Format(timeLeft));
+
+            // Countdown beeps for the last three seconds.
+            int second = Mathf.CeilToInt(timeLeft);
+            if (second >= 1 && second <= 3 && second != lastTick)
+            {
+                lastTick = second;
+                GameAudio.Play("tick");
+            }
 
             if (timeLeft <= 0f)
             {
@@ -194,6 +209,7 @@ public class WaveSpawner : MonoBehaviour
         {
             incomeTimer -= passiveIncomeInterval;
             wallet.Add(passiveIncomeAmount);
+            GameAudio.Play("coin_tick", 0.5f);
         }
 
         for (int i = pendingSpawns.Count - 1; i >= 0; i--)
@@ -216,6 +232,7 @@ public class WaveSpawner : MonoBehaviour
     private void StartBreak(int index)
     {
         waveIndex = index;
+        lastTick = 0;
         phase = Phase.Break;
         timeLeft = waveConfig.waves[index].delayBeforeWave;
         // The very first break works as a normal shop (coins, grass only).
@@ -226,6 +243,7 @@ public class WaveSpawner : MonoBehaviour
     {
         Wave wave = waveConfig.waves[waveIndex];
         phase = Phase.Wave;
+        GameAudio.Play("wave_start");
         placer.ReserveOnly = false;
         Battlefield.ClearPieces();
         pendingSpawns.Clear();
@@ -286,6 +304,15 @@ public class WaveSpawner : MonoBehaviour
             }
         }
 
+        if (saved > 0)
+        {
+            GameAudio.Play("tower_saved");
+        }
+        if (rebels > 0)
+        {
+            GameAudio.Play("rebel");
+        }
+
         if (message != null)
         {
             message.Show("Full towers saved: " + saved + ". Rebel towers: " + rebels);
@@ -295,6 +322,7 @@ public class WaveSpawner : MonoBehaviour
     private void EndWave()
     {
         StoreOrRebel();
+        GameAudio.Play("wave_end", 0.7f);
 
         if (waveIndex + 1 < waveConfig.waves.Count)
         {

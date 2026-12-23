@@ -26,7 +26,7 @@ public class TowerUpgrader : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
 
-        upgradeButton = CreateButton(0.3f, 0.6f, new Color(0.15f, 0.55f, 0.2f), out upgradeLabel);
+        upgradeButton = CreateButton(0.3f, 0.6f, "button", out upgradeLabel);
         upgradeButton.onClick.AddListener(() =>
         {
             if (selected != null && selected.Upgrade(wallet))
@@ -35,7 +35,7 @@ public class TowerUpgrader : MonoBehaviour
             }
         });
 
-        Button close = CreateButton(0.62f, 0.7f, new Color(0.5f, 0.2f, 0.2f), out TMP_Text closeLabel);
+        Button close = CreateButton(0.62f, 0.7f, "wood", out TMP_Text closeLabel);
         closeLabel.text = "Close";
         close.onClick.AddListener(() => Select(null));
         panel.SetActive(false);
@@ -85,6 +85,11 @@ public class TowerUpgrader : MonoBehaviour
             selected.SetRangeVisible(false);
         }
 
+        if (tower != null && tower != selected)
+        {
+            GameAudio.Play("ui_open");
+        }
+
         selected = tower;
         panel.SetActive(tower != null);
 
@@ -94,13 +99,14 @@ public class TowerUpgrader : MonoBehaviour
         }
     }
 
-    private Button CreateButton(float left, float right, Color color, out TMP_Text label)
+    private Button CreateButton(float left, float right, string skin, out TMP_Text label)
     {
         RectTransform rect = LevelMenu.NewRect("Button", panel.transform, new Vector2(left, 0.22f), new Vector2(right, 0.34f));
         Image image = rect.gameObject.AddComponent<Image>();
-        image.color = color;
+        UiStyle.Skin(image, skin, 2f);
         Button button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
+        UiSound.Add(button);
 
         RectTransform labelRect = LevelMenu.NewRect("Label", rect, Vector2.zero, Vector2.one);
         LevelMenu.CreateLabel(labelRect, "", 36f);

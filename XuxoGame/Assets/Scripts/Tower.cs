@@ -117,6 +117,7 @@ public class Tower : MonoBehaviour
         savedUpgrade = false;
         currentHealth = MaxHealth;
         UpdateRangeIndicatorSize();
+        GameAudio.Play("upgrade");
         Destroy(bar);
         CreateBar();
         return true;
@@ -174,7 +175,12 @@ public class Tower : MonoBehaviour
         // The tower "swells" a bit when it swallows and then goes back to normal.
         transform.localScale = Vector3.MoveTowards(transform.localScale, Vector3.one, Time.deltaTime);
 
-        arrow.SetActive(CanUpgrade());
+        bool canUpgrade = CanUpgrade();
+        if (canUpgrade && !arrow.activeSelf)
+        {
+            GameAudio.Play("upgrade_ready");
+        }
+        arrow.SetActive(canUpgrade);
         arrow.transform.localPosition = new Vector3(0f, size * 0.5f + 0.25f + Mathf.Sin(Time.time * 5f) * 0.07f, 0f);
 
         // Paused (tutorial explanations): nothing attacks.
@@ -228,6 +234,7 @@ public class Tower : MonoBehaviour
 
         isPlaced = false;
         Placed.Remove(this);
+        GameAudio.Play("tower_destroyed");
         Destroy(gameObject);
     }
 
@@ -239,7 +246,12 @@ public class Tower : MonoBehaviour
             amount = Mathf.Min(amount, Capacity / 2);
         }
 
+        bool wasFull = IsFull();
         fullness = Mathf.Min(Capacity, fullness + amount);
+        if (!wasFull && IsFull())
+        {
+            GameAudio.Play("full", 0.9f, 0.08f);
+        }
         transform.localScale = Vector3.one * 1.25f;
         UpdateBar();
     }
@@ -256,7 +268,7 @@ public class Tower : MonoBehaviour
 
         if (!prioritizesBigEnemies)
         {
-            Hit(inRange, maxTargets, Scaled(damage));
+            Hit(inRange, maxTargets, Scaled(damage), ShotSound());
             cooldown = Faster(attackInterval);
             return;
         }
@@ -265,19 +277,25 @@ public class Tower : MonoBehaviour
         Enemy big = inRange.Find(e => e.MaxHealth >= bigEnemyMinHealth);
         if (big != null && cooldown <= 0f)
         {
-            Hit(new List<Enemy> { big }, 1, Scaled(damage));
+            Hit(new List<Enemy> { big }, 1, Scaled(damage), ShotSound());
             cooldown = Faster(attackInterval);
         }
 
         List<Enemy> small = inRange.FindAll(e => e.MaxHealth < bigEnemyMinHealth);
         if (small.Count > 0 && areaCooldown <= 0f)
         {
-            Hit(small, areaMaxTargets + 2 * (Level - 1), Scaled(areaDamage));
+            Hit(small, areaMaxTargets + 2 * (Level - 1), Scaled(areaDamage), "area");
             areaCooldown = Faster(areaInterval);
         }
     }
 
-    private void Hit(List<Enemy> targets, int limit, int amount)
+    // Each character has its own attack: shoot_dog, shoot_boy or shoot_man.
+    private string ShotSound()
+    {
+        return animator != null ? "shoot_" + animator.Character.ToLowerInvariant() : "shoot_boy";
+    }
+
+    private void Hit(List<Enemy> targets, int limit, int amount, string sound)
     {
         for (int i = 0; i < targets.Count && i < limit; i++)
         {
@@ -285,6 +303,11 @@ public class Tower : MonoBehaviour
             if (IsFull())
             {
                 return;
+            }
+
+            if (i == 0)
+            {
+                GameAudio.Play(sound, 0.7f, 0.08f, 0.1f);
             }
 
             if (i == 0 && animator != null)
@@ -308,8 +331,8 @@ public class Tower : MonoBehaviour
         bar.transform.SetParent(transform, false);
         bar.transform.localPosition = new Vector3(0f, size * 0.5f - 0.05f, 0f);
 
-        SpriteRenderer back = Battlefield.NewRectangle("Back", bar.transform, new Color(0f, 0f, 0f, 0.7f), 6);
-        back.transform.localScale = new Vector3(size * 0.8f, 0.12f, 1f);
+        SpriteRenderer back = Battlefield.NewRectangle("Back", bar.transform, new Color(0.33f, 0.1f, 0.02f, 0.95f), 6);
+        back.transform.localScale = new Vector3(size * 0.8f + 0.08f, 0.16f, 1f);
         barFill = Battlefield.NewRectangle("Fill", bar.transform, Color.green, 7).transform;
         healthFill = Battlefield.NewRectangle("Health", bar.transform, Color.red, 7).transform;
         healthFill.localScale = new Vector3(size * 0.8f, 0.08f, 1f);

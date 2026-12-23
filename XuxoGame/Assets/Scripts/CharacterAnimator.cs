@@ -9,6 +9,8 @@ public class CharacterAnimator : MonoBehaviour
     [SerializeField] private string character;
     [SerializeField] private float framesPerSecond = 10f;
 
+    public string Character => character;
+
     private Sprite[] idle;
     private Sprite[] attack;
     private Sprite[] walk;

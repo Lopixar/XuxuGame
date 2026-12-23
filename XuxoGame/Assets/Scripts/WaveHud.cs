@@ -22,6 +22,9 @@ public class WaveHud : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
 
+        CreatePlaque(canvas.transform, 0.01f, 0.26f);
+        CreatePlaque(canvas.transform, 0.34f, 0.66f);
+        CreatePlaque(canvas.transform, 0.76f, 0.99f);
         waveText = CreateText(canvas.transform, 0.02f, 0.25f);
         waveTimeText = CreateText(canvas.transform, 0.3f, 0.7f);
         breakText = CreateText(canvas.transform, 0.3f, 0.7f);
@@ -40,6 +43,14 @@ public class WaveHud : MonoBehaviour
         scoreText.text = "Score: " + score;
     }
 
+    private static void CreatePlaque(Transform parent, float left, float right)
+    {
+        RectTransform rect = LevelMenu.NewRect("Plaque", parent, new Vector2(left, 0.915f), new Vector2(right, 0.995f));
+        Image image = rect.gameObject.AddComponent<Image>();
+        UiStyle.Skin(image, "wood", 2.4f);
+        image.raycastTarget = false;
+    }
+
     private static TMP_Text CreateText(Transform parent, float left, float right)
     {
         GameObject go = new GameObject("Text", typeof(RectTransform));
@@ -55,6 +66,8 @@ public class WaveHud : MonoBehaviour
         text.fontSize = 42f;
         text.alignment = TextAlignmentOptions.Center;
         text.raycastTarget = false;
+        UiStyle.Title(text);
+        UiStyle.Fit(text, 42f);
         return text;
     }
 }

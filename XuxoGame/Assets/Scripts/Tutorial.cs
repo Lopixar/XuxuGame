@@ -71,15 +71,15 @@ public class Tutorial : MonoBehaviour
 
         yield return Explain("¡Bienvenido!", "Defiende tu <b>base</b>. Si su vida llega a 0, pierdes.\nAquí no puedes perder: ¡tus torres van potenciadas!",
             Around(playerBase.transform.position, 1.2f, 3.2f));
-        yield return Explain("Los enemigos", "Salen por aquí y siguen el <color=#d9b36c>camino</color> hasta tu base.\nCada uno que llega te quita vida.",
+        yield return Explain("Los enemigos", "Salen por aquí y siguen el <color=#a0561a>camino</color> hasta tu base.\nCada uno que llega te quita vida.",
             Around(path.GetPointPosition(0), 1.5f, 1.5f));
-        yield return Explain("Monedas y vida", "<color=#ffd83d>Monedas</color> (abajo izquierda): para comprar y mejorar.\nGanas al matar enemigos y, muy despacio, mientras dura la oleada.",
+        yield return Explain("Monedas y vida", "<color=#c25200>Monedas</color> (abajo izquierda): para comprar y mejorar.\nGanas al matar enemigos y, muy despacio, mientras dura la oleada.",
             new Rect(0f, 0f, 0.15f, 0.2f));
         yield return Explain("Puntuación", "<b>Score = monedas ganadas + 10 por enemigo eliminado - 50 por vida perdida</b>\nEste es tu contador de puntos.",
             new Rect(0.76f, 0.91f, 0.22f, 0.09f));
         yield return Explain("Oleadas", "Arriba ves el número de oleada y su <b>tiempo restante</b>.\nEntre oleadas aparece la cuenta atrás de la siguiente.",
             new Rect(0.02f, 0.91f, 0.68f, 0.09f));
-        yield return Explain("Las torres", "<color=#ff5555>Small</color>: rápida, 1 objetivo, poco daño.\n<color=#6c8cff>Medium</color>: hasta 3 objetivos, daño moderado.\n<color=#c070ff>Big</color>: golpe fuerte a un grande, o área lenta a los pequeños.",
+        yield return Explain("Las torres", "<color=#c25200>Small</color>: rápida, 1 objetivo, poco daño.\n<color=#a0561a>Medium</color>: hasta 3 objetivos, daño moderado.\n<color=#8a2f12>Big</color>: golpe fuerte a un grande, o área lenta a los pequeños.",
             new Rect(0.15f, 0f, 0.7f, 0.2f));
 
         // Place the first tower.
@@ -120,12 +120,12 @@ public class Tutorial : MonoBehaviour
         hungry.transform.position = map.GetAreaCenter(hungryCell, 1, 1);
         map.OccupyArea(hungryCell, 1, 1);
         hungry.MarkAsPlaced(hungryCell);
-        yield return Explain("Torre hambrienta", "Esta Medium no ha comido nada.\nCuando acabe la oleada, <color=#ff5555>las torres sin empachar se rebelan</color>.",
+        yield return Explain("Torre hambrienta", "Esta Medium no ha comido nada.\nCuando acabe la oleada, <color=#b3261e>las torres sin empachar se rebelan</color>.",
             Around(hungry.transform.position, 1.2f, 1.6f));
 
         spawner.StoreOrRebel();
         placer.ReserveOnly = true;
-        yield return Explain("¡Fin de la oleada!", "La hambrienta ahora es <color=#ff5555>enemiga</color>: va a tu base y ataca a las torres que encuentre.\nTu torre empachada está guardada, con su nivel.",
+        yield return Explain("¡Fin de la oleada!", "La hambrienta ahora es <color=#b3261e>enemiga</color>: va a tu base y ataca a las torres que encuentre.\nTu torre empachada está guardada, con su nivel.",
             Around(hungry.transform.position, 1.2f, 1.6f));
 
         Vector3Int guardCell = CellNear(Vector3.MoveTowards(hungry.transform.position, playerBase.transform.position, 0.9f));
@@ -158,6 +158,8 @@ public class Tutorial : MonoBehaviour
             null, () => allSpawned && Enemy.Alive.Count == 0, false);
 
         step = Steps - 1;
+        GameAudio.StopMusic();
+        GameAudio.Play("victory");
         yield return Explain("¡VICTORIA!", "Ya lo sabes todo: coloca, alimenta, mejora y no dejes torres con hambre.\nPulsa Siguiente para elegir nivel.", null);
         LevelMenu.Reload(-1);
     }
@@ -230,12 +232,74 @@ public class Tutorial : MonoBehaviour
         highlight = area;
         blocker.SetActive(explanation);
         nextButton.SetActive(explanation);
-        cardText.text = "<size=60%>Paso " + step + " / " + Steps + "</size>\n<size=125%><color=#ffd83d>" + title + "</color></size>\n" + body;
+        cardText.text = "<size=60%>Paso " + step + " / " + Steps + "</size>\n<size=125%><color=#c25200>" + title + "</color></size>\n" + body;
 
-        // The card goes to the half of the screen that is not being pointed at.
-        bool low = area.HasValue && area.Value.center.y > 0.66f;
-        card.anchorMin = new Vector2(0.2f, low ? 0.35f : 0.64f);
-        card.anchorMax = new Vector2(0.8f, low ? 0.63f : 0.92f);
+        PlaceCard(area, explanation);
+    }
+
+    // Puts the card where it covers as little as possible of what the player has to see:
+    // the highlighted area with its arrow, and the towers on the map.
+    private void PlaceCard(Rect? area, bool explanation)
+    {
+        const float width = 0.44f;
+        float height = explanation ? 0.27f : 0.22f;
+
+        // Between the shop (below) and the wave and score signs (above).
+        const float bottom = 0.22f;
+        float top = 0.9f - height;
+        float middle = (bottom + top) * 0.5f;
+        const float left = 0.01f;
+        const float center = 0.5f - width * 0.5f;
+        const float right = 0.99f - width;
+
+        // In order of preference.
+        Vector2[] places =
+        {
+            new Vector2(center, top), new Vector2(right, top), new Vector2(left, top),
+            new Vector2(center, bottom), new Vector2(right, bottom), new Vector2(left, bottom),
+            new Vector2(right, middle), new Vector2(left, middle)
+        };
+
+        Vector2 best = places[0];
+        float bestCovered = float.MaxValue;
+        foreach (Vector2 place in places)
+        {
+            Rect spot = new Rect(place.x, place.y, width, height);
+            float covered = 0f;
+
+            if (area.HasValue)
+            {
+                // Some room around the frame, plus the arrow above or below it.
+                Rect a = area.Value;
+                bool arrowBelow = a.yMax > 0.85f;
+                Rect keep = Rect.MinMaxRect(a.xMin - 0.02f, a.yMin - (arrowBelow ? 0.1f : 0.02f),
+                    a.xMax + 0.02f, a.yMax + (arrowBelow ? 0.02f : 0.1f));
+                // What is being explained matters more than the other towers.
+                covered += Overlap(spot, keep) * 10f;
+            }
+
+            foreach (Tower tower in Tower.Placed)
+            {
+                float size = tower.GetSize();
+                covered += Overlap(spot, Around(tower.transform.position, size, size + 0.6f));
+            }
+
+            if (covered < bestCovered)
+            {
+                bestCovered = covered;
+                best = place;
+            }
+        }
+
+        card.anchorMin = best;
+        card.anchorMax = best + new Vector2(width, height);
+    }
+
+    private static float Overlap(Rect a, Rect b)
+    {
+        float x = Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin);
+        float y = Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin);
+        return x > 0f && y > 0f ? x * y : 0f;
     }
 
     private void Update()
@@ -284,6 +348,10 @@ public class Tutorial : MonoBehaviour
     private void Allow(Tower tower, Vector3Int cell)
     {
         placer.RequiredTower = tower.name;
+        Image drawing = ghost.GetComponent<Image>();
+        drawing.sprite = ShopButton.Portrait(tower);
+        drawing.preserveAspect = true;
+        ghost.sizeDelta = new Vector2(100f, 100f);
         placer.RequiredCell = cell;
     }
 
@@ -415,24 +483,28 @@ public class Tutorial : MonoBehaviour
         Stroke(new Vector2(-13f, -8f), new Vector2(14f, 42f), 45f, yellow);
         Stroke(new Vector2(13f, -8f), new Vector2(14f, 42f), -45f, yellow);
 
-        ghost = Box("Ghost", canvas, Vector2.zero, Vector2.zero, new Color(1f, 1f, 1f, 0.6f), false);
+        ghost = Box("Ghost", canvas, Vector2.zero, Vector2.zero, new Color(1f, 1f, 1f, 0.75f), false);
         ghost.sizeDelta = new Vector2(50f, 50f);
 
-        card = Box("Card", canvas, Vector2.zero, Vector2.one, new Color(0.05f, 0.07f, 0.12f, 0.93f), true);
-        RectTransform textRect = LevelMenu.NewRect("Text", card, new Vector2(0.03f, 0.2f), new Vector2(0.97f, 0.97f));
-        LevelMenu.CreateLabel(textRect, "", 30f);
-        cardText = textRect.GetComponent<TMP_Text>();
+        card = Box("Card", canvas, Vector2.zero, Vector2.one, Color.white, true);
+        UiStyle.Skin(card.GetComponent<Image>(), "panel");
+        RectTransform textRect = LevelMenu.NewRect("Text", card, new Vector2(0.05f, 0.25f), new Vector2(0.95f, 0.93f));
+        cardText = LevelMenu.CreateLabel(textRect, "", 30f);
+        UiStyle.Body(cardText);
+        UiStyle.Fit(cardText, 30f);
 
-        nextButton = CardButton("Siguiente", 0.68f, 0.97f, new Color(0.15f, 0.55f, 0.2f), () => nextPressed = true);
-        CardButton("Salir del tutorial", 0.03f, 0.27f, new Color(0.45f, 0.2f, 0.2f), () => LevelMenu.Reload(-1));
+        nextButton = CardButton("Siguiente", 0.62f, 0.95f, "button", () => nextPressed = true);
+        CardButton("Salir del tutorial", 0.05f, 0.44f, "wood", () => LevelMenu.Reload(-1));
     }
 
-    private GameObject CardButton(string label, float left, float right, Color color, Action onClick)
+    private GameObject CardButton(string label, float left, float right, string skin, Action onClick)
     {
-        RectTransform rect = Box(label, card, new Vector2(left, 0.03f), new Vector2(right, 0.18f), color, true);
+        RectTransform rect = Box(label, card, new Vector2(left, 0.04f), new Vector2(right, 0.22f), Color.white, true);
+        UiStyle.Skin(rect.GetComponent<Image>(), skin, 3f);
         Button button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = rect.GetComponent<Image>();
         button.onClick.AddListener(() => onClick());
+        UiSound.Add(button);
         LevelMenu.CreateLabel(LevelMenu.NewRect("Label", rect, Vector2.zero, Vector2.one), label, 28f);
         return rect.gameObject;
     }

@@ -51,7 +51,7 @@ MonoBehaviour:
   cost: 50
   range: 1.5
   size: 1
-  beamColor: {r: 0.8784314, g: 0.1882353, b: 0.1882353, a: 1}
+  beamColor: {r: 1, g: 0.93, b: 0.55, a: 1}
   rangeIndicator: {fileID: 1031692929244816783}
   damage: 1
   attackInterval: 0.4

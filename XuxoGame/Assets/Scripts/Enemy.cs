@@ -81,6 +81,7 @@ public class Enemy : MonoBehaviour
         transform.position = path.GetPointPosition(0);
         nextPointIndex = 1;
         Alive.Add(this);
+        GameAudio.Play("spawn", 0.35f, 0.15f, 0.2f);
     }
 
     // Turns a hungry tower into an enemy that walks straight to the base.
@@ -185,7 +186,8 @@ public class Enemy : MonoBehaviour
                 {
                     animator.Attack(rival.transform.position, rebelAttackInterval);
                 }
-                Battlefield.Beam(transform.position, rival.transform.position, Color.red, 0.14f);
+                GameAudio.Play("rebel_hit", 0.8f, 0.1f, 0.1f);
+                Battlefield.Beam(transform.position, rival.transform.position, new Color(1f, 0.4f, 0.35f), 0.14f);
                 rival.TakeHit(rebelAttack);
             }
             return;
@@ -258,6 +260,8 @@ public class Enemy : MonoBehaviour
             wallet.Add(coinReward);
         }
 
+        GameAudio.Play("gulp", 0.8f, 0.12f, 0.08f);
+        GameAudio.Play("coin", 0.7f, 0f, 0.12f);
         attacker.Feed(Vides, isRebel);
         StartCoroutine(BeSwallowed(attacker.transform));
     }
@@ -270,6 +274,7 @@ public class Enemy : MonoBehaviour
             return;
         }
 
+        GameAudio.Play("cut", 0.7f, 0.15f, 0.08f);
         bool dropTop = Random.value < 0.5f;
         Sprite whole = body.sprite;
         float quarter = whole.bounds.size.y * body.transform.lossyScale.y * 0.25f;
@@ -308,6 +313,7 @@ public class Enemy : MonoBehaviour
     {
         isDead = true;
         Alive.Remove(this);
+        GameAudio.Play("base_hit", 1f, 0.05f, 0.15f);
         playerBase.SetCurrentHealth(playerBase.GetCurrentHealth() - damageToBase);
         Destroy(gameObject);
     }

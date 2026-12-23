@@ -28,6 +28,16 @@ public class PlayerBase : MonoBehaviour
         }
 
         UpdateHealthText();
+        ShowGate();
+    }
+
+    // The city gate of the main menu instead of a plain rectangle.
+    private void ShowGate()
+    {
+        SpriteRenderer visual = GetComponentInChildren<SpriteRenderer>();
+        visual.sprite = UiStyle.Load("gate");
+        visual.color = Color.white;
+        visual.transform.localScale = new Vector3(1.5f, 1.5f, 1f);
     }
 
     public int GetMaxHealth()

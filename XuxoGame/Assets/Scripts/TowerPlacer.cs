@@ -97,6 +97,7 @@ public class TowerPlacer : MonoBehaviour
 
         if (!CanAfford(towerPrefab))
         {
+            GameAudio.Play("invalid");
             ShowMessage(ReserveOnly ? "Only full towers can be placed now" : notEnoughCoinsMessage);
             return;
         }
@@ -109,6 +110,7 @@ public class TowerPlacer : MonoBehaviour
             previewTower.RestoreLevel(GetStoredLevel(towerPrefab));
         }
         previewTower.SetRangeVisible(true);
+        GameAudio.Play("pick");
         MovePreview(screenPosition);
     }
 
@@ -154,6 +156,7 @@ public class TowerPlacer : MonoBehaviour
 
         if (!previewIsValid)
         {
+            GameAudio.Play("invalid");
             ShowMessage(RequiredTower != null ? "Sigue las instrucciones del tutorial"
                 : ReserveOnly ? "That space is already taken" : invalidPlaceMessage);
             CancelPlacing();
@@ -167,6 +170,7 @@ public class TowerPlacer : MonoBehaviour
         }
         else if (ReserveOnly || !coinWallet.Spend(previewTower.GetCost()))
         {
+            GameAudio.Play("invalid");
             ShowMessage(notEnoughCoinsMessage);
             CancelPlacing();
             return;
@@ -175,6 +179,7 @@ public class TowerPlacer : MonoBehaviour
         int size = previewTower.GetSize();
         mapGrid.OccupyArea(previewStartCell, size, size);
         previewTower.MarkAsPlaced(previewStartCell);
+        GameAudio.Play("place");
         previewTower = null;
     }
 
